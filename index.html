@@ -1376,6 +1376,11 @@ body.has-bn nav { top: var(--bn-h); }
 .bn a i { font-style: normal; margin-left: 1.1rem; color: #e6c98a; border-bottom: 1px solid rgba(230,201,138,0.6); padding-bottom: 1px; }
 .bn button { position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%); background: none; border: 0; color: rgba(243,234,210,0.7); font-size: 0.95rem; cursor: pointer; padding: 0.4rem 0.5rem; line-height: 1; }
 .bn button:hover { color: #fff; }
+/* 띠 두 장 번갈아 (2026-12-02 · 나비군단 모집 ↔ 겨울 특강) */
+.bn .bn-k { position: absolute; left: 2.6rem; right: 2.6rem; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }
+.bn .bn-k.on { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+.bn .bn-k span.bn-in { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .bn .bn-k, .bn .bn-k.on { transition: none; } }
 @media (max-width: 350px) { .phone-num { font-size: 11.5vw !important; } }
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; gap: 1.8rem; }
@@ -1386,6 +1391,7 @@ body.has-bn nav { top: var(--bn-h); }
   .bn a { font-size: 0.82rem; }
   .bn a i { margin-left: 0.7rem; }
   .bn-d { display: none; }
+  .bn .bn-k { left: 0.8rem; right: 2.2rem; }
   body.has-bn .bn { padding: 0 2.2rem 0 0.8rem; }
   .ne-grid { grid-template-columns: 1fr 1fr; gap: 0.9rem 0.8rem; }
   .ne-tx { padding: 0.8rem 0.8rem 1rem; }
@@ -1537,10 +1543,12 @@ a.logo-wrap{text-decoration:none;cursor:pointer}
 <body class="has-bn">
 <!-- 나비군단 모집 띠 : 모집이 끝나면 이 줄과 body의 has-bn 을 뺍니다 -->
 <div class="bn" id="bn">
-  <a href="#premium"><b>2027 나비군단 모집</b><span class="bn-d"> : JL 프리미엄 여섯 자리</span><span class="bn-s"> · 12월 14일부터 신청</span><i><span class="bn-d">자세히 보기 </span>→</i></a>
+  <a class="bn-k on" href="#premium"><span class="bn-in"><b>2027 나비군단 모집</b><span class="bn-d"> : JL 프리미엄 여섯 자리</span><span class="bn-s"> · 12월 14일부터 신청</span></span><i><span class="bn-d">자세히 보기 </span>→</i></a>
+  <!-- ❄️ 겨울 특강 띠 (2026-12-02 · 원장님 「1월 4일부터. 재원생 대상. 문의로」) : 특강이 끝나면 이 줄을 뺍니다 -->
+  <a class="bn-k" href="#contact"><span class="bn-in"><b>❄️ 2027 겨울 특강</b><span class="bn-d"> : 기하 · 과학 · FOCUS 도형</span><span class="bn-s"> · 1월 4일부터 · 재원생 대상</span></span><i><span class="bn-d">상담 </span>문의 →</i></a>
   <button type="button" id="bnX" aria-label="닫기">✕</button>
 </div>
-<script>try{if(localStorage.getItem('jl-bn-2027')==='x')document.body.classList.remove('has-bn');}catch(e){}</script>
+<script>try{if(localStorage.getItem('jl-bn-2027w')==='x')document.body.classList.remove('has-bn');}catch(e){}</script>
 
 <!-- NAV -->
 <script>
@@ -2429,7 +2437,15 @@ window.addEventListener('DOMContentLoaded',up);window.addEventListener('load',fu
   }, { threshold: 0.06 });
   reveals.forEach(el => io.observe(el));
   const bnX = document.getElementById('bnX');
-  if (bnX) bnX.addEventListener('click', () => { document.body.classList.remove('has-bn'); try { localStorage.setItem('jl-bn-2027', 'x'); } catch (e) {} });
+  if (bnX) bnX.addEventListener('click', () => { document.body.classList.remove('has-bn'); try { localStorage.setItem('jl-bn-2027w', 'x'); } catch (e) {} });
+  /* 띠 두 장을 6초마다 번갈아 · 손을 올리면 멈춤 */
+  (function () {
+    const bn = document.getElementById('bn'); if (!bn) return;
+    const ks = bn.querySelectorAll('.bn-k'); if (ks.length < 2) return;
+    let i = 0, 멈춤 = false;
+    bn.addEventListener('mouseenter', () => { 멈춤 = true; }); bn.addEventListener('mouseleave', () => { 멈춤 = false; });
+    setInterval(() => { if (멈춤 || document.hidden) return; ks[i].classList.remove('on'); i = (i + 1) % ks.length; ks[i].classList.add('on'); }, 6000);
+  })();
 </script>
 <script>
 /* 1:1 프라이빗 과외 : 코드를 서버에 보내고, 맞을 때만 안쪽 내용을 받아 그린다 (2026-11-16) */
